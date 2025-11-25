@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIDC - Team Performance Review</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --sidc-teal: #17A2B8;
+            --sidc-teal-dark: #0d6e7d;
+            --sidc-orange: #F7941D;
+            --sidc-gray: #6c757d;
+            --sidc-dark: #212529;
+            --sidc-light: #f8f9fa;
+            --border-color: #dee2e6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg, var(--sidc-teal-dark) 0%, var(--sidc-teal) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        body[dir="rtl"] {
+            font-family: 'Arial', 'Tahoma', sans-serif;
+        }
+
+        .container {
+            background: white;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 50px;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 2px solid var(--sidc-teal);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid var(--sidc-teal);
+        }
+
+        .logo h1 {
+            color: var(--sidc-dark);
+            font-size: 32px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .logo-subtitle {
+            color: var(--sidc-gray);
+            font-size: 14px;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .lang-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--sidc-orange);
+            color: white;
+            border: 2px solid var(--sidc-orange);
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        body[dir="rtl"] .lang-toggle {
+            right: auto;
+            left: 20px;
+        }
+
+        .lang-toggle:hover {
+            background: white;
+            color: var(--sidc-orange);
+        }
+
+        h1 {
+            color: var(--sidc-dark);
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 28px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        h2 {
+            color: var(--sidc-teal);
+            margin-bottom: 20px;
+            font-size: 22px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--sidc-gray);
+            margin-bottom: 30px;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .progress-container {
+            background: #e9ecef;
+            height: 8px;
+            margin-bottom: 40px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-bar {
+            background: var(--sidc-teal);
+            height: 100%;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .question {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--sidc-dark);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .required::after {
+            content: ' *';
+            color: var(--sidc-orange);
+            font-weight: bold;
+        }
+
+        input[type="text"], select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input[type="radio"] {
+            cursor: pointer;
+        }
+
+        input[type="radio"]:checked + span,
+        label:has(input[type="radio"]:checked) {
+            background: var(--sidc-teal);
+            color: white;
+            border-color: var(--sidc-teal);
+        }
+
+        .question label:has(input[type="radio"]) {
+            transition: all 0.3s ease;
+        }
+
+        .question label:has(input[type="radio"]):hover {
+            border-color: var(--sidc-teal);
+            background: var(--sidc-light);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--sidc-teal);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .rating-container {
+            background: var(--sidc-light);
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 2px solid var(--border-color);
+            border-left: 4px solid var(--sidc-teal);
+        }
+
+        .rating-label {
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--sidc-dark);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .slider-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .slider {
+            flex: 1;
+            height: 6px;
+            -webkit-appearance: none;
+            background: linear-gradient(to right, #dc3545 0%, #ffc107 50%, #28a745 100%);
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--sidc-teal);
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            background: var(--sidc-orange);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: var(--sidc-teal);
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .rating-value {
+            font-weight: 800;
+            font-size: 24px;
+            color: var(--sidc-teal);
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--sidc-gray);
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .skip-button {
+            background: white;
+            color: var(--sidc-gray);
+            border: 2px solid var(--border-color);
+            padding: 12px 25px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+            display: block;
+            width: 100%;
+            text-align: center;
+        }
+
+        .skip-button:hover {
+            border-color: var(--sidc-gray);
+            background: var(--sidc-gray);
+            color: white;
+        }
+
+        button {
+            padding: 14px 35px;
+            font-size: 14px;
+            background: var(--sidc-teal);
+            color: white;
+            border: 2px solid var(--sidc-teal);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button:hover:not(:disabled) {
+            background: white;
+            color: var(--sidc-teal);
+        }
+
+        button:disabled {
+            background: #ccc;
+            border-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .review-summary-item {
+            background: var(--sidc-light);
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid var(--sidc-teal);
+            transition: all 0.3s ease;
+        }
+
+        .review-summary-item:hover {
+            border-left-color: var(--sidc-orange);
+        }
+
+        .review-summary-item.skipped {
+            opacity: 0.6;
+            border-left-color: var(--sidc-gray);
+        }
+
+        .review-summary-name {
+            font-weight: 600;
+            color: var(--sidc-dark);
+            text-transform: uppercase;
+            font-size: 13px;
+        }
+
+        .review-summary-status {
+            font-size: 12px;
+            color: var(--sidc-gray);
+            margin-top: 4px;
+            text-transform: uppercase;
+        }
+
+        .review-edit-btn {
+            padding: 8px 20px;
+            font-size: 12px;
+            background: white;
+            color: var(--sidc-teal);
+            border: 2px solid var(--sidc-teal);
+            cursor: pointer;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+
+        .review-edit-btn:hover {
+            background: var(--sidc-teal);
+            color: white;
+        }
+
+        .complete-screen {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .complete-screen h2 {
+            color: var(--sidc-teal);
+            font-size: 32px;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .complete-screen p {
+            font-size: 16px;
+            color: var(--sidc-gray);
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+
+        .complete-message {
+            background: var(--sidc-teal);
+            color: white;
+            padding: 30px;
+            margin: 30px 0;
+            border: 3px solid var(--sidc-teal-dark);
+        }
+
+        .complete-message p {
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .error-message {
+            background: #dc3545;
+            color: white;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-left: 4px solid #bd2130;
+            font-weight: 600;
+        }
+
+        .review-header {
+            background: var(--sidc-teal);
+            color: white;
+            padding: 25px;
+            margin-bottom: 30px;
+            text-align: center;
+            border: 3px solid var(--sidc-teal-dark);
+        }
+
+        .review-header h3 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .review-header p {
+            font-size: 13px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .dept-header {
+            background: var(--sidc-orange);
+            color: white;
+            padding: 12px 20px;
+            margin: 25px 0 20px 0;
+            font-weight: 700;
+            font-size: 15px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 2px solid #e6831a;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="lang-toggle" id="langToggle" onclick="toggleLanguage()">
+        العربية
+    </button>
+
+    <div class="container">
+        <div class="logo">
+            <h1 class="en">Team Performance Review</h1>
+            <h1 class="ar" style="display:none;">تقييم أداء الفريق</h1>
+            <div class="logo-subtitle en">SIDC - Confidential Assessment</div>
+            <div class="logo-subtitle ar" style="display:none;">SIDC - تقييم سري</div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <!-- Section 1: Welcome -->
+        <div class="section active" id="welcome">
+            <div class="subtitle en">
+                <p style="margin-bottom: 15px;">Your professional feedback contributes to organizational excellence.</p>
+                <p style="margin-bottom: 15px;">All submissions are strictly confidential and anonymous.</p>
+                <p><strong>You will evaluate all team members organized by department.</strong></p>
+                <p>You may skip any individual you do not work with directly.</p>
+            </div>
+            
+            <div class="subtitle ar" style="display:none;">
+                <p style="margin-bottom: 15px;">ملاحظاتك المهنية تساهم في التميز التنظيمي.</p>
+                <p style="margin-bottom: 15px;">جميع التقييمات سرية ومجهولة تماماً.</p>
+                <p><strong>ستقوم بتقييم جميع أعضاء الفريق منظمين حسب القسم.</strong></p>
+                <p>يمكنك تخطي أي شخص لا تعمل معه مباشرة.</p>
+            </div>
+
+            <div class="button-group">
+                <button onclick="startReview()">
+                    <span class="en">Begin Assessment</span>
+                    <span class="ar" style="display:none;">ابدأ التقييم</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Section 2: Individual Review -->
+        <div class="section" id="reviewSection">
+            <div id="deptHeader" class="dept-header"></div>
+
+            <div class="review-header">
+                <h3 id="currentPersonName"></h3>
+                <p id="currentPersonDept"></p>
+                <p style="margin-top: 10px;"><span class="en">Reviewing</span><span class="ar" style="display:none;">مراجعة</span> <span id="reviewProgress"></span></p>
+            </div>
+
+            <button class="skip-button" onclick="skipPerson()" id="skipBtn">
+                <span class="en">Skip This Individual</span>
+                <span class="ar" style="display:none;">تخطي هذا الشخص</span>
+            </button>
+
+            <div class="questions-container" id="fullReview">
+                <div class="rating-container">
+                    <div class="rating-label en">Communication Skills</div>
+                    <div class="rating-label ar" style="display:none;">مهارات التواصل</div>
+                    <div class="slider-wrapper">
+                        <span>1</span>
+                        <input type="range" min="1" max="10" value="5" class="slider" id="communicationSlider">
+                        <span>10</span>
+                        <span class="rating-value" id="communicationValue">5</span>
+                    </div>
+                    <div class="scale-labels">
+                        <span class="en">Needs Development</span>
+                        <span class="ar" style="display:none;">يحتاج تطوير</span>
+                        <span class="en">Exemplary</span>
+                        <span class="ar" style="display:none;">مثالي</span>
+                    </div>
+                </div>
+
+                <div class="rating-container">
+                    <div class="rating-label en">Teamwork & Collaboration</div>
+                    <div class="rating-label ar" style="display:none;">العمل الجماعي والتعاون</div>
+                    <div class="slider-wrapper">
+                        <span>1</span>
+                        <input type="range" min="1" max="10" value="5" class="slider" id="teamworkSlider">
+                        <span>10</span>
+                        <span class="rating-value" id="teamworkValue">5</span>
+                    </div>
+                    <div class="scale-labels">
+                        <span class="en">Needs Development</span>
+                        <span class="ar" style="display:none;">يحتاج تطوير</span>
+                        <span class="en">Exemplary</span>
+                        <span class="ar" style="display:none;">مثالي</span>
+                    </div>
+                </div>
+
+                <div class="rating-container">
+                    <div class="rating-label en">Professionalism</div>
+                    <div class="rating-label ar" style="display:none;">الاحترافية</div>
+                    <div class="slider-wrapper">
+                        <span>1</span>
+                        <input type="range" min="1" max="10" value="5" class="slider" id="professionalismSlider">
+                        <span>10</span>
+                        <span class="rating-value" id="professionalismValue">5</span>
+                    </div>
+                    <div class="scale-labels">
+                        <span class="en">Needs Development</span>
+                        <span class="ar" style="display:none;">يحتاج تطوير</span>
+                        <span class="en">Exemplary</span>
+                        <span class="ar" style="display:none;">مثالي</span>
+                    </div>
+                </div>
+
+                <div style="margin: 30px 0; padding-top: 20px; border-top: 2px solid var(--border-color);">
+                    <h3 style="color: var(--sidc-teal); text-transform: uppercase; font-size: 16px; margin-bottom: 20px; letter-spacing: 1px;">
+                        <span class="en">Team Effectiveness Assessment</span>
+                        <span class="ar" style="display:none;">تقييم فعالية الفريق</span>
+                    </h3>
+                    <p style="color: var(--sidc-gray); margin-bottom: 25px; font-size: 13px;">
+                        <span class="en">Rate the following statements on a scale of 1 (Strongly Disagree) to 5 (Strongly Agree)</span>
+                        <span class="ar" style="display:none;">قيّم العبارات التالية على مقياس من 1 (لا أوافق بشدة) إلى 5 (أوافق بشدة)</span>
+                    </p>
+
+                    <div class="question">
+                        <label class="en">This person contributes to a meaningful, shared team purpose</label>
+                        <label class="ar" style="display:none;">يساهم هذا الشخص في هدف فريق مشترك وهادف</label>
+                        <div style="display: flex; gap: 10px; margin-top: 10px;">
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te1" value="1" required style="margin-right: 5px;">1
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te1" value="2" style="margin-right: 5px;">2
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te1" value="3" style="margin-right: 5px;">3
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te1" value="4" style="margin-right: 5px;">4
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te1" value="5" style="margin-right: 5px;">5
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <label class="en">This person addresses and resolves issues quickly</label>
+                        <label class="ar" style="display:none;">يعالج هذا الشخص المشاكل ويحلها بسرعة</label>
+                        <div style="display: flex; gap: 10px; margin-top: 10px;">
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te2" value="1" required style="margin-right: 5px;">1
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te2" value="2" style="margin-right: 5px;">2
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te2" value="3" style="margin-right: 5px;">3
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te2" value="4" style="margin-right: 5px;">4
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te2" value="5" style="margin-right: 5px;">5
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <label class="en">This person communicates in an open and honest manner</label>
+                        <label class="ar" style="display:none;">يتواصل هذا الشخص بشكل مفتوح وصادق</label>
+                        <div style="display: flex; gap: 10px; margin-top: 10px;">
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te3" value="1" required style="margin-right: 5px;">1
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te3" value="2" style="margin-right: 5px;">2
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te3" value="3" style="margin-right: 5px;">3
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te3" value="4" style="margin-right: 5px;">4
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te3" value="5" style="margin-right: 5px;">5
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <label class="en">I trust this person as a team member</label>
+                        <label class="ar" style="display:none;">أثق بهذا الشخص كعضو في الفريق</label>
+                        <div style="display: flex; gap: 10px; margin-top: 10px;">
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te4" value="1" required style="margin-right: 5px;">1
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te4" value="2" style="margin-right: 5px;">2
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te4" value="3" style="margin-right: 5px;">3
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te4" value="4" style="margin-right: 5px;">4
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te4" value="5" style="margin-right: 5px;">5
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <label class="en">This person helps others deal with problems or resolve issues</label>
+                        <label class="ar" style="display:none;">يساعد هذا الشخص الآخرين في التعامل مع المشاكل أو حل القضايا</label>
+                        <div style="display: flex; gap: 10px; margin-top: 10px;">
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te5" value="1" required style="margin-right: 5px;">1
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te5" value="2" style="margin-right: 5px;">2
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te5" value="3" style="margin-right: 5px;">3
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te5" value="4" style="margin-right: 5px;">4
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te5" value="5" style="margin-right: 5px;">5
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <label class="en">This person goes beyond what is required and takes initiative</label>
+                        <label class="ar" style="display:none;">يتجاوز هذا الشخص ما هو مطلوب ويأخذ المبادرة</label>
+                        <div style="display: flex; gap: 10px; margin-top: 10px;">
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te6" value="1" required style="margin-right: 5px;">1
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te6" value="2" style="margin-right: 5px;">2
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te6" value="3" style="margin-right: 5px;">3
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te6" value="4" style="margin-right: 5px;">4
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te6" value="5" style="margin-right: 5px;">5
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <label class="en">This person views mistakes as opportunities for learning and growth</label>
+                        <label class="ar" style="display:none;">ينظر هذا الشخص للأخطاء كفرص للتعلم والنمو</label>
+                        <div style="display: flex; gap: 10px; margin-top: 10px;">
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te7" value="1" required style="margin-right: 5px;">1
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te7" value="2" style="margin-right: 5px;">2
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te7" value="3" style="margin-right: 5px;">3
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te7" value="4" style="margin-right: 5px;">4
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te7" value="5" style="margin-right: 5px;">5
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <label class="en">This person displays high levels of cooperation and mutual support</label>
+                        <label class="ar" style="display:none;">يظهر هذا الشخص مستويات عالية من التعاون والدعم المتبادل</label>
+                        <div style="display: flex; gap: 10px; margin-top: 10px;">
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te8" value="1" required style="margin-right: 5px;">1
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te8" value="2" style="margin-right: 5px;">2
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te8" value="3" style="margin-right: 5px;">3
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te8" value="4" style="margin-right: 5px;">4
+                            </label>
+                            <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid var(--border-color); cursor: pointer; font-weight: normal; text-transform: none;">
+                                <input type="radio" name="te8" value="5" style="margin-right: 5px;">5
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; padding-top: 20px; border-top: 2px solid var(--border-color);">
+                    <h3 style="color: var(--sidc-teal); text-transform: uppercase; font-size: 16px; margin-bottom: 20px; letter-spacing: 1px;">
+                        <span class="en">Qualitative Feedback</span>
+                        <span class="ar" style="display:none;">التقييم النوعي</span>
+                    </h3>
+
+                    <div class="question">
+                        <label class="required en">Professional Assessment</label>
+                        <label class="required ar" style="display:none;">التقييم المهني</label>
+                        <textarea id="q1" maxlength="1000" placeholder="Describe your professional experience working with this individual..."></textarea>
+                    </div>
+
+                    <div class="question">
+                        <label class="required en">Impact Evaluation</label>
+                        <label class="required ar" style="display:none;">تقييم التأثير</label>
+                        <textarea id="q2" maxlength="1000" placeholder="Provide a specific example of this individual's contribution to team objectives..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div id="reviewError"></div>
+
+            <div class="button-group">
+                <button onclick="submitCurrentReview()" id="submitBtn">
+                    <span class="en">Continue</span>
+                    <span class="ar" style="display:none;">المتابعة</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Section 3: Review Summary -->
+        <div class="section" id="summarySection">
+            <h2 class="en">Assessment Summary</h2>
+            <h2 class="ar" style="display:none;">ملخص التقييم</h2>
+
+            <div class="subtitle en">
+                <p>Review your submissions. You may edit any assessment before final submission.</p>
+            </div>
+            <div class="subtitle ar" style="display:none;">
+                <p>راجع تقييماتك. يمكنك تعديل أي تقييم قبل الإرسال النهائي.</p>
+            </div>
+
+            <div id="summaryList"></div>
+
+            <div class="button-group">
+                <button onclick="showSection('managementSection')">
+                    <span class="en">Proceed to Final Section</span>
+                    <span class="ar" style="display:none;">المتابعة للقسم النهائي</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Section 4: Management Feedback -->
+        <div class="section" id="managementSection">
+            <h2 class="en">Leadership Communication</h2>
+            <h2 class="ar" style="display:none;">التواصل مع القيادة</h2>
+
+            <div class="subtitle en">
+                <p>Submit confidential feedback to SIDC leadership.</p>
+                <p>This section is optional and completely anonymous.</p>
+            </div>
+            <div class="subtitle ar" style="display:none;">
+                <p>قدم ملاحظات سرية لقيادة SIDC.</p>
+                <p>هذا القسم اختياري ومجهول تماماً.</p>
+            </div>
+
+            <div class="question">
+                <label class="en">Confidential Message to Leadership</label>
+                <label class="ar" style="display:none;">رسالة سرية للقيادة</label>
+                <textarea id="managementFeedback" maxlength="2000" placeholder="Organizational suggestions, concerns, or recommendations..."></textarea>
+            </div>
+
+            <div class="button-group">
+                <button onclick="submitFinal()">
+                    <span class="en">Submit Assessment</span>
+                    <span class="ar" style="display:none;">إرسال التقييم</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Section 5: Complete -->
+        <div class="section" id="completeSection">
+            <div class="complete-screen">
+                <h2 class="en">Submission Confirmed</h2>
+                <h2 class="ar" style="display:none;">تم تأكيد الإرسال</h2>
+
+                <p class="en">Your confidential assessment has been successfully submitted.</p>
+                <p class="ar" style="display:none;">تم إرسال تقييمك السري بنجاح.</p>
+
+                <p class="en">Your professional feedback contributes to continuous organizational improvement.</p>
+                <p class="ar" style="display:none;">ملاحظاتك المهنية تساهم في التحسين المستمر للمنظمة.</p>
+
+                <div class="complete-message">
+                    <p class="en">THANK YOU FOR YOUR CONTRIBUTION</p>
+                    <p class="ar" style="display:none;">شكراً لمساهمتك</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwinP1-xs9YxWBEKU312MzmO68ZeTyX0piQ_v-8t1gq8SEX8mg7vDbo3T9-mGf-vcQo/exec';
+
+        const staffByDept = {
+            'Management': [
+                { name: "Nina George Richa", dept: "Management" }
+            ],
+            'Coordination': [
+                { name: "Mona Yehia", dept: "Coordination" },
+                { name: "Maria Helayel", dept: "Coordination" },
+                { name: "Aleen Aoun", dept: "Coordination" },
+                { name: "Carine Mhawej", dept: "Coordination" },
+                { name: "Lara Chammaa", dept: "Coordination" },
+                { name: "Rouba Ezzideen", dept: "Coordination" },
+                { name: "Riwa Baltaji", dept: "Coordination" },
+                { name: "Rita Yammine", dept: "Coordination" },
+                { name: "Manal Dika", dept: "Coordination" }
+            ],
+            'Accounting': [
+                { name: "Charbel Maroun Badr", dept: "Accounting" },
+                { name: "May Francis", dept: "Accounting" }
+            ],
+            'M&E': [
+                { name: "Anas Baalbaki", dept: "M&E" },
+                { name: "Chantal Fghali", dept: "M&E" },
+                { name: "Lilian El-Rayes", dept: "M&E" },
+                { name: "Chantal Sarroug", dept: "M&E" }
+            ],
+            'Health': [
+                { name: "Patrick Farah", dept: "Health-VCT" },
+                { name: "Mohamad Halawani", dept: "Health" },
+                { name: "Bernadette Achy", dept: "Health-VCT" },
+                { name: "Finn Mansour", dept: "Health-VCT" },
+                { name: "Joseph Chahine", dept: "Health-VCT" }
+            ],
+            'Social Department': [
+                { name: "Danielle Lahoud", dept: "Social Department" },
+                { name: "Matta Choufani", dept: "Social Department" },
+                { name: "Rita Chocair", dept: "Social Department" },
+                { name: "Perla Safi", dept: "Social Department" },
+                { name: "Sana Haber", dept: "Social Department" },
+                { name: "Joy Ghanem", dept: "Social Department" },
+                { name: "Bushra", dept: "Social Department" },
+                { name: "Hadile Jammoul", dept: "Social Department" },
+                { name: "Iman Darwich", dept: "Social Department" },
+                { name: "Juliana Saber", dept: "Social Department" },
+                { name: "Sara Sayed", dept: "Social Department" },
+                { name: "Mariana Trad", dept: "Social Department" }
+            ],
+            'Field Coordination': [
+                { name: "Manal Hadad", dept: "Field Coordination" },
+                { name: "Jennifer Tannous", dept: "Field Coordination" }
+            ],
+            'Communication': [
+                { name: "Nassam Dgheim", dept: "Communication Department" }
+            ]
+        };
+
+        let currentLang = 'en';
+        let allPeople = [];
+        let currentReviewIndex = 0;
+        let currentDept = '';
+        let reviews = {};
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgress();
+            setupSliderListeners();
+            organizePeopleByDept();
+        });
+
+        function organizePeopleByDept() {
+            allPeople = [];
+            for (let dept in staffByDept) {
+                allPeople = allPeople.concat(staffByDept[dept]);
+            }
+        }
+
+        function setupSliderListeners() {
+            document.getElementById('communicationSlider').addEventListener('input', function() {
+                document.getElementById('communicationValue').textContent = this.value;
+            });
+            document.getElementById('teamworkSlider').addEventListener('input', function() {
+                document.getElementById('teamworkValue').textContent = this.value;
+            });
+            document.getElementById('professionalismSlider').addEventListener('input', function() {
+                document.getElementById('professionalismValue').textContent = this.value;
+            });
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.body.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.body.lang = currentLang;
+            
+            document.querySelectorAll('.en').forEach(function(el) {
+                el.style.display = currentLang === 'en' ? '' : 'none';
+            });
+            document.querySelectorAll('.ar').forEach(function(el) {
+                el.style.display = currentLang === 'ar' ? '' : 'none';
+            });
+            
+            document.getElementById('langToggle').textContent = currentLang === 'en' ? 'العربية' : 'English';
+        }
+
+        function startReview() {
+            currentReviewIndex = 0;
+            reviews = {};
+            loadReviewForm();
+            showSection('reviewSection');
+        }
+
+        function loadReviewForm() {
+            const person = allPeople[currentReviewIndex];
+            
+            if (!currentDept || currentDept !== getDeptForPerson(person)) {
+                currentDept = getDeptForPerson(person);
+                document.getElementById('deptHeader').textContent = currentDept;
+            }
+            
+            document.getElementById('currentPersonName').textContent = person.name;
+            document.getElementById('currentPersonDept').textContent = person.dept;
+            document.getElementById('reviewProgress').textContent = (currentReviewIndex + 1) + ' / ' + allPeople.length;
+            
+            const existingReview = reviews[person.name];
+            if (existingReview && !existingReview.skipped) {
+                document.getElementById('communicationSlider').value = existingReview.communication;
+                document.getElementById('communicationValue').textContent = existingReview.communication;
+                document.getElementById('teamworkSlider').value = existingReview.teamwork;
+                document.getElementById('teamworkValue').textContent = existingReview.teamwork;
+                document.getElementById('professionalismSlider').value = existingReview.professionalism;
+                document.getElementById('professionalismValue').textContent = existingReview.professionalism;
+                
+                // Load Team Effectiveness scores
+                if (existingReview.te1) document.querySelector('input[name="te1"][value="' + existingReview.te1 + '"]').checked = true;
+                if (existingReview.te2) document.querySelector('input[name="te2"][value="' + existingReview.te2 + '"]').checked = true;
+                if (existingReview.te3) document.querySelector('input[name="te3"][value="' + existingReview.te3 + '"]').checked = true;
+                if (existingReview.te4) document.querySelector('input[name="te4"][value="' + existingReview.te4 + '"]').checked = true;
+                if (existingReview.te5) document.querySelector('input[name="te5"][value="' + existingReview.te5 + '"]').checked = true;
+                if (existingReview.te6) document.querySelector('input[name="te6"][value="' + existingReview.te6 + '"]').checked = true;
+                if (existingReview.te7) document.querySelector('input[name="te7"][value="' + existingReview.te7 + '"]').checked = true;
+                if (existingReview.te8) document.querySelector('input[name="te8"][value="' + existingReview.te8 + '"]').checked = true;
+                
+                document.getElementById('q1').value = existingReview.q1;
+                document.getElementById('q2').value = existingReview.q2;
+            } else {
+                document.getElementById('communicationSlider').value = 5;
+                document.getElementById('communicationValue').textContent = 5;
+                document.getElementById('teamworkSlider').value = 5;
+                document.getElementById('teamworkValue').textContent = 5;
+                document.getElementById('professionalismSlider').value = 5;
+                document.getElementById('professionalismValue').textContent = 5;
+                
+                // Reset all radio buttons
+                document.querySelectorAll('input[type="radio"]').forEach(function(radio) {
+                    radio.checked = false;
+                });
+                
+                document.getElementById('q1').value = '';
+                document.getElementById('q2').value = '';
+            }
+            
+            document.getElementById('reviewError').innerHTML = '';
+            updateProgress();
+        }
+
+        function getDeptForPerson(person) {
+            for (let dept in staffByDept) {
+                if (staffByDept[dept].find(function(p) { return p.name === person.name; })) {
+                    return dept;
+                }
+            }
+            return '';
+        }
+
+        function skipPerson() {
+            reviews[allPeople[currentReviewIndex].name] = { skipped: true };
+            moveToNextPerson();
+        }
+
+        function submitCurrentReview() {
+            const q1 = document.getElementById('q1').value.trim();
+            const q2 = document.getElementById('q2').value.trim();
+
+            // Check Team Effectiveness questions
+            const te1 = document.querySelector('input[name="te1"]:checked');
+            const te2 = document.querySelector('input[name="te2"]:checked');
+            const te3 = document.querySelector('input[name="te3"]:checked');
+            const te4 = document.querySelector('input[name="te4"]:checked');
+            const te5 = document.querySelector('input[name="te5"]:checked');
+            const te6 = document.querySelector('input[name="te6"]:checked');
+            const te7 = document.querySelector('input[name="te7"]:checked');
+            const te8 = document.querySelector('input[name="te8"]:checked');
+
+            if (!q1 || !q2 || !te1 || !te2 || !te3 || !te4 || !te5 || !te6 || !te7 || !te8) {
+                showError('reviewError', currentLang === 'en'
+                    ? 'Please complete all required fields or skip this individual.'
+                    : 'الرجاء إكمال جميع الحقول المطلوبة أو تخطي هذا الشخص.');
+                return;
+            }
+
+            const communication = document.getElementById('communicationSlider').value;
+            const teamwork = document.getElementById('teamworkSlider').value;
+            const professionalism = document.getElementById('professionalismSlider').value;
+
+            reviews[allPeople[currentReviewIndex].name] = {
+                skipped: false,
+                communication: communication,
+                teamwork: teamwork,
+                professionalism: professionalism,
+                te1: te1.value,
+                te2: te2.value,
+                te3: te3.value,
+                te4: te4.value,
+                te5: te5.value,
+                te6: te6.value,
+                te7: te7.value,
+                te8: te8.value,
+                q1: q1,
+                q2: q2
+            };
+
+            moveToNextPerson();
+        }
+
+        function moveToNextPerson() {
+            currentReviewIndex++;
+            if (currentReviewIndex < allPeople.length) {
+                loadReviewForm();
+            } else {
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            const summaryList = document.getElementById('summaryList');
+            summaryList.innerHTML = '';
+
+            allPeople.forEach(function(person, idx) {
+                const review = reviews[person.name];
+                const item = document.createElement('div');
+                item.className = 'review-summary-item' + (review && review.skipped ? ' skipped' : '');
+                
+                const status = review && review.skipped ? 
+                    (currentLang === 'en' ? 'Skipped' : 'تم التخطي') : 
+                    (currentLang === 'en' ? 'Completed' : 'مكتمل');
+                
+                item.innerHTML = '<div><div class="review-summary-name">' + person.name + '</div><div class="review-summary-status">' + status + '</div></div>' + 
+                    '<button class="review-edit-btn" onclick="editReview(' + idx + ')">' + 
+                    (currentLang === 'en' ? 'Edit' : 'تعديل') + '</button>';
+                
+                summaryList.appendChild(item);
+            });
+
+            showSection('summarySection');
+        }
+
+        function editReview(index) {
+            currentReviewIndex = index;
+            loadReviewForm();
+            showSection('reviewSection');
+        }
+
+        function submitFinal() {
+            const managementFeedback = document.getElementById('managementFeedback').value.trim();
+
+            for (let personName in reviews) {
+                const review = reviews[personName];
+                const person = allPeople.find(function(p) { return p.name === personName; });
+                
+                if (review.skipped) {
+                    const reviewData = {
+                        reviewer_name: 'Anonymous',
+                        reviewer_dept: 'Anonymous',
+                        reviewee_name: person.name,
+                        reviewee_dept: person.dept,
+                        helpfulness: 0,
+                        q1: '[SKIPPED]',
+                        q2: '',
+                        q3: '',
+                        q4: '',
+                        q5: ''
+                    };
+
+                    fetch(GOOGLE_SHEETS_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(reviewData)
+                    }).catch(function(error) {
+                        console.error('Error:', error);
+                    });
+                } else {
+                    const teScores = 'TE-Purpose:' + review.te1 + ', TE-Issues:' + review.te2 + ', TE-Honesty:' + review.te3 + ', TE-Trust:' + review.te4 + ', TE-Help:' + review.te5 + ', TE-Initiative:' + review.te6 + ', TE-Learning:' + review.te7 + ', TE-Cooperation:' + review.te8;
+                    
+                    const reviewData = {
+                        reviewer_name: 'Anonymous',
+                        reviewer_dept: 'Anonymous',
+                        reviewee_name: person.name,
+                        reviewee_dept: person.dept,
+                        helpfulness: parseInt(review.communication),
+                        q1: 'Communication: ' + review.communication + '/10, Teamwork: ' + review.teamwork + '/10, Professionalism: ' + review.professionalism + '/10',
+                        q2: teScores,
+                        q3: review.q1,
+                        q4: review.q2,
+                        q5: ''
+                    };
+
+                    fetch(GOOGLE_SHEETS_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(reviewData)
+                    }).catch(function(error) {
+                        console.error('Error:', error);
+                    });
+                }
+            }
+
+            if (managementFeedback) {
+                const feedbackData = {
+                    reviewer_name: 'Anonymous',
+                    reviewer_dept: 'Anonymous',
+                    reviewee_name: 'MANAGEMENT_FEEDBACK',
+                    reviewee_dept: 'LEADERSHIP',
+                    helpfulness: 0,
+                    q1: managementFeedback,
+                    q2: '',
+                    q3: '',
+                    q4: '',
+                    q5: ''
+                };
+
+                fetch(GOOGLE_SHEETS_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(feedbackData)
+                }).catch(function(error) {
+                    console.error('Error:', error);
+                });
+            }
+
+            completeReview();
+        }
+
+        function completeReview() {
+            showSection('completeSection');
+            updateProgress();
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(function(s) {
+                s.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            window.scrollTo(0, 0);
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const currentSection = document.querySelector('.section.active');
+            const currentId = currentSection ? currentSection.id : 'welcome';
+            
+            let progress = 0;
+            if (currentId === 'welcome') progress = 0;
+            else if (currentId === 'reviewSection') {
+                const reviewProgress = allPeople.length > 0 
+                    ? (currentReviewIndex / allPeople.length) * 60 
+                    : 0;
+                progress = 10 + reviewProgress;
+            }
+            else if (currentId === 'summarySection') progress = 80;
+            else if (currentId === 'managementSection') progress = 90;
+            else if (currentId === 'completeSection') progress = 100;
+            
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showError(elementId, message) {
+            const el = document.getElementById(elementId);
+            el.innerHTML = '<div class="error-message">' + message + '</div>';
+            setTimeout(function() { el.innerHTML = ''; }, 5000);
+        }
+    </script>
+</body>
+</html>
